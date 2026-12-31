@@ -37,7 +37,7 @@ input,textarea{width:100%;background:#000;border:1px solid #555;border-radius:10
 textarea{height:46vh;line-height:1.5}.row{display:flex;flex-wrap:wrap;gap:10px}.ok{background:#ffd400;color:#000}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 </style></head><body>
-<div id="top"><button id="bTexts">Textes</button><span id="name"></span><span id="left"></span><button id="bSet">Réglages</button></div>
+<div id="top"><button id="bTexts">Textes</button><span id="name"></span><span id="left"></span><button id="mirror" aria-pressed="false">Miroir</button><button id="bSet">Réglages</button></div>
 <div id="track"><div id="fill"></div></div>
 <div id="stage"><div id="flip"><div id="text" style="font-size:56px;line-height:1.35;padding:0 8%"><p>Alors là, je fais juste une petite parenthèse. Vous voyez, je ne suis plus sur scène, je suis chez moi. Vous avez déjà compris pas mal de choses. Dès que vous avez peur de ne plus être aimé, reconnu ou en sécurité, l’angoisse monte, et c’est votre personnage qui prend le contrôle. Et tous les jours, il faut recommencer : plaire, assurer, être à la hauteur. Au bout d’un moment, vous n’en pouvez plus. Vous êtes épuisé, anxieux, et vous ne profitez plus de rien. Ce personnage, votre ego, a voulu vous protéger. Aujourd’hui, il vous épuise.</p><p>Mais alors, la question qui se pose, c’est : comment on s’en sort ? Comment arrêter d’être gouverné par votre personnage, et vivre enfin votre vraie vie ?</p><p>Ça, je n’ai pas eu le temps de vous l’expliquer sur scène. Alors je vous ai fait une page qui va beaucoup plus loin que cette conférence. J’y explique pourquoi votre personnage reprend toujours le contrôle, et comment en sortir, pour passer d’une vie où vous faites tout pour plaire aux autres, à une vie où l’angoisse retombe, où c’est vous qui êtes aux commandes, et dont vous profitez enfin.</p><p>La page est juste en dessous de la vidéo. Si vous êtes en plein écran, sortez-en, et cliquez sur le bouton. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.</p><p>Allez cliquer sur le bouton, moi je reprends la conférence.</p></div><div id="mark"></div></div><div id="count" hidden></div></div>
 <div id="bar">
@@ -45,7 +45,6 @@ textarea{height:46vh;line-height:1.5}.row{display:flex;flex-wrap:wrap;gap:10px}.
 <div class="g"><button id="small" aria-label="Réduire les lettres">−</button><span>Lettres<b id="vSize"></b></span><button id="big" aria-label="Grossir les lettres">+</button></div>
 <button id="play">Démarrer</button>
 <button id="restart">Début</button>
-<button id="mirror" aria-pressed="false">Inverser</button>
 </div>
 <div id="texts" class="sheet" hidden><div class="in"><div class="head"><h1>Mes textes</h1><button id="cTexts">Fermer</button></div><div id="list"></div><button id="add" class="ok">Ajouter un texte</button></div></div>
 <div id="edit" class="sheet" hidden><div class="in"><div class="head"><h1>Modifier le texte</h1></div>
