@@ -133,8 +133,8 @@ var save = function () { try {
 catch (e) { } };
 var S = Object.assign({}, DEF, load('tp-set', {}));
 var mine = load('tp-mine', {});
-if (!S.tout) {
-    S.tout = 1;
+if (S.tout !== 2) {
+    S.tout = 2;
     S.cur = 'tout';
 }
 var pos = 0, H = 1, words = 1, running = false, last = 0, timer = null, editing = null, delArmed = false;
