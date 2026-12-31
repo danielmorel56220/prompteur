@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Mon téléprompteur</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#000;color:#fff;color-scheme:dark;font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;min-width:48px;border:0;border-radius:10px;background:#2b2b2b;padding:6px 14px;font-weight:600;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:#ffd400;color:#000}
+#top{display:flex;align-items:center;gap:12px;padding:8px 16px}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bbb}
+#left{font-variant-numeric:tabular-nums;color:#bbb}
+#track{height:4px;background:#2b2b2b}#fill{height:100%;width:0;background:#ffd400}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+#flip{position:absolute;top:0;left:0;right:0;bottom:0}
+#text{position:absolute;top:0;left:0;right:0;font-weight:600;will-change:transform;overflow-wrap:break-word}
+#text p{margin:0 0 .7em}
+#text p.pause{margin:1.6em 0;color:#ff9d3c;font-size:.6em}
+#mark{position:absolute;top:30%;left:0;width:0;height:0;border:14px solid transparent;border-left:20px solid #ffd400;margin-top:-14px;pointer-events:none}
+#count{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:200px;font-weight:700;background:rgba(0,0,0,.75);pointer-events:none}
+#bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 16px;padding:10px 16px 14px;background:#111;transition:opacity .3s}
+.run #bar,.run #top{opacity:.45}
+.g{display:flex;align-items:center;gap:6px}.g button{font-size:24px;padding:0}
+.g span{width:92px;text-align:center;font-size:14px;color:#bbb;line-height:1.2}.g b{display:block;font-size:19px;color:#fff}
+#play{background:#ffd400;color:#000;min-width:130px;font-size:19px}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:#111;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;z-index:5}
+.in{max-width:760px;margin:0 auto}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}h1{font-size:28px;line-height:1.1;margin:0;flex:1}
+.item{display:flex;gap:8px;margin-bottom:8px}.item .pick{flex:1;text-align:left;min-height:60px}.item small{display:block;font-weight:400;font-size:14px;color:#bbb}
+.item .pick[aria-pressed=true] small{color:#333}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #2b2b2b}
+input,textarea{width:100%;background:#000;border:1px solid #555;border-radius:10px;padding:12px;margin:4px 0 14px;-webkit-appearance:none}
+textarea{height:46vh;line-height:1.5}.row{display:flex;flex-wrap:wrap;gap:10px}.ok{background:#ffd400;color:#000}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+</style></head><body>
+<div id="top"><button id="bTexts">Textes</button><span id="name"></span><span id="left"></span><button id="mirror" aria-pressed="false">Miroir</button><button id="bSet">Réglages</button></div>
+<div id="track"><div id="fill"></div></div>
+<div id="stage"><div id="flip"><div id="text" style="font-size:56px;line-height:1.35;padding:0 8%"><p>Alors là, je fais juste une petite parenthèse. Vous voyez, je ne suis plus sur scène, je suis chez moi. Vous avez déjà compris pas mal de choses. Dès que vous avez peur de ne plus être aimé, reconnu ou en sécurité, l’angoisse monte, et c’est votre personnage qui prend le contrôle. Et tous les jours, il faut recommencer : plaire, assurer, être à la hauteur. Au bout d’un moment, vous n’en pouvez plus. Vous êtes épuisé, anxieux, et vous ne profitez plus de rien. Ce personnage, votre ego, a voulu vous protéger. Aujourd’hui, il vous épuise.</p><p>Mais alors, la question qui se pose, c’est : comment on s’en sort ? Comment arrêter d’être gouverné par votre personnage, et vivre enfin votre vraie vie ?</p><p>Ça, je n’ai pas eu le temps de vous l’expliquer sur scène. Alors je vous ai fait une page qui va beaucoup plus loin que cette conférence. J’y explique pourquoi votre personnage reprend toujours le contrôle, et comment en sortir, pour passer d’une vie où vous faites tout pour plaire aux autres, à une vie où l’angoisse retombe, où c’est vous qui êtes aux commandes, et dont vous profitez enfin.</p><p>La page est juste en dessous de la vidéo. Si vous êtes en plein écran, sortez-en, et cliquez sur le bouton. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.</p><p>Allez cliquer sur le bouton, moi je reprends la conférence.</p></div><div id="mark"></div></div><div id="count" hidden></div></div>
+<div id="bar">
+<div class="g"><button id="slow" aria-label="Ralentir">−</button><span>Vitesse<b id="vSpeed"></b></span><button id="fast" aria-label="Accélérer">+</button></div>
+<div class="g"><button id="small" aria-label="Réduire les lettres">−</button><span>Lettres<b id="vSize"></b></span><button id="big" aria-label="Grossir les lettres">+</button></div>
+<button id="play">Démarrer</button>
+<button id="restart">Début</button>
+</div>
+<div id="texts" class="sheet" hidden><div class="in"><div class="head"><h1>Mes textes</h1><button id="cTexts">Fermer</button></div><div id="list"></div><button id="add" class="ok">Ajouter un texte</button></div></div>
+<div id="edit" class="sheet" hidden><div class="in"><div class="head"><h1>Modifier le texte</h1></div>
+<label for="eName">Titre</label><input id="eName" autocomplete="off"><label for="eText">Texte</label><textarea id="eText"></textarea>
+<div class="row"><button id="eOk" class="ok">Enregistrer</button><button id="eNo">Annuler</button><button id="eReset">Remettre le texte d’origine</button><button id="eDel">Supprimer ce texte</button></div></div></div>
+<div id="settings" class="sheet" hidden><div class="in"><div class="head"><h1>Réglages</h1><button id="cSet">Fermer</button></div>
+<div class="set">Texte inversé, haut et bas<button id="flipV"></button></div>
+<div class="set">Marges sur les côtés<div class="g"><button id="mLess">−</button><span><b id="vMargin"></b></span><button id="mMore">+</button></div></div>
+<div class="set">Espace entre les lignes<div class="g"><button id="lLess">−</button><span><b id="vLine"></b></span><button id="lMore">+</button></div></div>
+<div class="set">Compte à rebours<div class="g"><button id="cLess">−</button><span><b id="vCount"></b></span><button id="cMore">+</button></div></div>
+<div class="set">Texte centré<button id="center"></button></div>
+<div class="set">Flèche de lecture<button id="guide"></button></div>
+<div class="set">Couleur du texte<button id="color"></button></div>
+<p><button id="defaults">Remettre les réglages de départ</button></p></div></div>
+<div id="err" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9;background:#a00;color:#fff;padding:16px;font-size:20px"></div>
+<noscript><style>html,body{height:auto;overflow:auto}body{display:block}#top,#track,#stage,#bar{display:none}.nj{font-size:44px;line-height:1.35;padding:0 6%}</style>
+<p style="background:#a00;padding:16px;font-size:22px">JavaScript est éteint sur cet iPad. Réglages, Safari, Avancés, JavaScript : allumer, puis recharger cette page.</p><div class="nj"><h2>1 - Première vidéo (conférence)</h2><p>Alors là, je fais juste une petite parenthèse. Vous voyez, je ne suis plus sur scène, je suis chez moi. Vous avez déjà compris pas mal de choses. Dès que vous avez peur de ne plus être aimé, reconnu ou en sécurité, l’angoisse monte, et c’est votre personnage qui prend le contrôle. Et tous les jours, il faut recommencer : plaire, assurer, être à la hauteur. Au bout d’un moment, vous n’en pouvez plus. Vous êtes épuisé, anxieux, et vous ne profitez plus de rien. Ce personnage, votre ego, a voulu vous protéger. Aujourd’hui, il vous épuise.</p><p>Mais alors, la question qui se pose, c’est : comment on s’en sort ? Comment arrêter d’être gouverné par votre personnage, et vivre enfin votre vraie vie ?</p><p>Ça, je n’ai pas eu le temps de vous l’expliquer sur scène. Alors je vous ai fait une page qui va beaucoup plus loin que cette conférence. J’y explique pourquoi votre personnage reprend toujours le contrôle, et comment en sortir, pour passer d’une vie où vous faites tout pour plaire aux autres, à une vie où l’angoisse retombe, où c’est vous qui êtes aux commandes, et dont vous profitez enfin.</p><p>La page est juste en dessous de la vidéo. Si vous êtes en plein écran, sortez-en, et cliquez sur le bouton. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.</p><p>Allez cliquer sur le bouton, moi je reprends la conférence.</p><h2>1 bis - Première vidéo, fin YouTube</h2><p>La page est dans la description, juste en dessous de la vidéo : c’est le premier lien. Si vous êtes en plein écran, sortez-en, et cliquez dessus. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.</p><p>Allez cliquer sur le lien, moi je reprends la conférence.</p><h2>2 - Deuxième vidéo (conférence)</h2><p>Sur scène, je viens de vous demander de penser au rôle où c’est le plus difficile pour vous. Vous avez peut-être pensé à quelqu’un : votre conjoint, un de vos enfants, votre mère.</p><p>Cette personne, elle vous attend dans votre rôle, pas dans votre personnage. Mais à chaque fois, c’est votre personnage qui arrive. Et vous le connaissez, maintenant : il veut avoir raison, il veut tout contrôler. Alors vous vous disputez pour un rien, ou vous ne vous parlez plus vraiment. Vous vous aimez, et pourtant, petit à petit, vous vous éloignez l’un de l’autre. Et tant que votre personnage est aux commandes, vous ne pouvez pas entrer dans votre rôle de conjoint, de père, de mère, de fils ou de fille, même si ce rôle vous tient à cœur. Alors comment reprendre les commandes, et entrer enfin dans ce rôle ?</p><p>Ça aussi, je vous l’explique sur la page dont je vous ai parlé tout à l’heure, celle qui va beaucoup plus loin que cette conférence. Si vous avez préféré rester avec moi jusqu’ici, vous avez bien fait : maintenant, vous savez avec qui ça coince. Mais cette personne, vous allez peut-être la revoir ce soir, ou ce week-end. Et j’aimerais que ce jour-là, vous soyez dans votre rôle, et pas dans votre personnage. Que vous passiez un vrai bon moment ensemble, comme vous n’en avez peut-être pas eu depuis longtemps.</p><p>Alors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.</p><p>Donc sortez du plein écran, cliquez sur le bouton, moi je termine la conférence.</p><h2>2 bis - Deuxième vidéo, fin YouTube</h2><p>Alors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, dans la description, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.</p><p>Donc sortez du plein écran, cliquez sur le premier lien, moi je termine la conférence.</p><h2>3 - Vidéo de fin (conférence)</h2><p>Voilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est juste en dessous de cette vidéo.</p><p>Vous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.</p><p>Ce qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.</p><p>Et comme vous m’avez demandé cette conférence, j’ai mis sur cette page quelque chose d’exceptionnel, rien que pour vous. Vous y aurez accès pendant quelques jours seulement, alors profitez-en dès aujourd’hui. Si vous êtes encore en plein écran, sortez-en, cliquez sur le bouton juste en dessous de la vidéo, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous. Je vous dis salut, et à tout de suite sur cette page.</p><h2>3 bis - Vidéo de fin YouTube</h2><p>Voilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est dans la description, juste en dessous.</p><p>Vous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.</p><p>Ce qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.</p><p>Si vous êtes encore en plein écran, sortez-en, cliquez sur le premier lien dans la description, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous.</p><p>Je vous dis salut, et à tout de suite sur cette page.</p></div></noscript>
+<script>window.onerror=function(m,u,l){var e=document.getElementById('err');e.style.display='block';e.textContent='Erreur : '+m+' (ligne '+l+') - '+navigator.userAgent}</script>
+<script>
+(function(){
+if (!Object.assign)
+    Object.assign = function (t) { for (var i = 1; i < arguments.length; i++) {
+        var s = arguments[i];
+        if (s)
+            for (var k in s)
+                if (Object.prototype.hasOwnProperty.call(s, k))
+                    t[k] = s[k];
+    } return t; };
+if (!String.prototype.padStart)
+    String.prototype.padStart = function (n, c) { var s = String(this); while (s.length < n)
+        s = c + s; return s; };
+if (!Array.prototype.find)
+    Array.prototype.find = function (f) { for (var i = 0; i < this.length; i++)
+        if (f(this[i]))
+            return this[i]; };
+var BASE = [
+    {"id": "rev5", "name": "Réveillon - Le profiteur et le contributeur", "text": "Ce soir, au réveillon, quelqu’un va vous couper la parole pour parler de lui.\n\n▬ silence ▬\n\nVous avez déjà son prénom en tête.\n\nEn fait, à table, il y a deux sortes d’invités : les profiteurs et les contributeurs. Je vais vous apprendre à les repérer.\n\nPour le profiteur, la soirée est un théâtre d’improvisation. Tout d’un coup, il a un public. Alors il saisit toutes les occasions d’exister aux yeux des autres.\n\nRegardez-le quand quelqu’un parle. Il hoche la tête. Il fait « hmm, hmm ». Vous croyez qu’il écoute ? Il guette. Il attend que l’autre respire.\n\nQuelqu’un dit : « On a eu des bouchons pour venir. »\nLe profiteur : « Ah oui, c’est intéressant, parce que moi, je ne les sens même plus, avec ma nouvelle voiture ! »\n\nQuelqu’un dit : « Je suis fatigué, en ce moment, au travail. »\nLe profiteur : « Ah, c’est vraiment chouette, parce que moi, je n’arrête pas, depuis mon nouveau poste ! »\n\nQuelqu’un dit : « Elle est bien, cette musique. »\nLe profiteur : « Ah oui, c’est intéressant, parce que moi, je fais tous les festivals, l’été ! »\n\nQuelqu’un dit : « Il fait froid, ce soir. »\nLe profiteur : « Moi, je pars en Thaïlande dans quinze jours ! »\n\nEt hop. Conversation kidnappée.\n\n▬ plus lent ▬\n\nPourquoi il fait ça ? Parce qu’il a besoin de votre approbation.\n\nDerrière chaque « moi je », il y a une demande. « Dites-moi que je compte » : c’est la reconnaissance. « Dites-moi que vous m’aimez » : c’est l’amour. « Dites-moi que j’ai ma place ici » : c’est la sécurité.\n\nCes besoins, on les a tous. Lui, il attend que les autres les remplissent. Alors son ego fait la manche, toute la soirée. Et comme ça ne suffit jamais, il recommence.\n\nLe contributeur a les mêmes besoins. Mais il a appris à en prendre soin lui-même. Du coup, il est tranquille. Il a de la place pour vous.\n\nIl a compris son rôle d’invité : il saisit toutes les opportunités de participer à la soirée, pour que ce soit un bel événement.\n\nQuelqu’un est seul dans son coin ? Il va s’asseoir à côté de lui. Il manque de l’eau, du pain ? Il se lève avant qu’on le demande.\n\nLa petite cousine essaie de parler depuis dix minutes ? Il se tourne vers elle : « Attends, tu disais quoi ? » Toute la table l’écoute. Et ce soir, elle se sent importante.\n\nLe profiteur prend la parole. Le contributeur la donne.\n\nAlors ce soir, cherchez le profiteur.\n\nEt si vous ne le trouvez pas…\n\n▬ petit sourire ▬\n\ndemandez aux autres. Eux, ils l’ont trouvé.\n\nBon, bah, je vous souhaite quand même un bon réveillon !"},
+    {
+        "id": "tout",
+        "name": "TOUT - Les sept textes à la suite",
+        "text": "Vidéo 1.\n\n▬ 2 secondes de silence ▬\n\nAlors là, je fais juste une petite parenthèse. Vous voyez, je ne suis plus sur scène, je suis chez moi. Vous avez déjà compris pas mal de choses. Dès que vous avez peur de ne plus être aimé, reconnu ou en sécurité, l’angoisse monte, et c’est votre personnage qui prend le contrôle. Et tous les jours, il faut recommencer : plaire, assurer, être à la hauteur. Au bout d’un moment, vous n’en pouvez plus. Vous êtes épuisé, anxieux, et vous ne profitez plus de rien. Ce personnage, votre ego, a voulu vous protéger. Aujourd’hui, il vous épuise.\n\nMais alors, la question qui se pose, c’est : comment on s’en sort ? Comment arrêter d’être gouverné par votre personnage, et vivre enfin votre vraie vie ?\n\nÇa, je n’ai pas eu le temps de vous l’expliquer sur scène. Alors je vous ai fait une page qui va beaucoup plus loin que cette conférence. J’y explique pourquoi votre personnage reprend toujours le contrôle, et comment en sortir, pour passer d’une vie où vous faites tout pour plaire aux autres, à une vie où l’angoisse retombe, où c’est vous qui êtes aux commandes, et dont vous profitez enfin.\n\nLa page est juste en dessous de la vidéo. Si vous êtes en plein écran, sortez-en, et cliquez sur le bouton. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.\n\nAllez cliquer sur le bouton, moi je reprends la conférence.\n\n▬ 2 secondes de silence ▬\n\nVidéo 1 bis.\n\n▬ La même fin, version YouTube ▬\n\n▬ 2 secondes de silence ▬\n\nLa page est dans la description, juste en dessous de la vidéo : c’est le premier lien. Si vous êtes en plein écran, sortez-en, et cliquez dessus. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.\n\nAllez cliquer sur le lien, moi je reprends la conférence.\n\n▬ 2 secondes de silence ▬\n\nVidéo 2.\n\n▬ 2 secondes de silence ▬\n\nSur scène, je viens de vous demander de penser au rôle où c’est le plus difficile pour vous. Vous avez peut-être pensé à quelqu’un : votre conjoint, un de vos enfants, votre mère.\n\nCette personne, elle vous attend dans votre rôle, pas dans votre personnage. Mais à chaque fois, c’est votre personnage qui arrive. Et vous le connaissez, maintenant : il veut avoir raison, il veut tout contrôler. Alors vous vous disputez pour un rien, ou vous ne vous parlez plus vraiment. Vous vous aimez, et pourtant, petit à petit, vous vous éloignez l’un de l’autre. Et tant que votre personnage est aux commandes, vous ne pouvez pas entrer dans votre rôle de conjoint, de père, de mère, de fils ou de fille, même si ce rôle vous tient à cœur. Alors comment reprendre les commandes, et entrer enfin dans ce rôle ?\n\nÇa aussi, je vous l’explique sur la page dont je vous ai parlé tout à l’heure, celle qui va beaucoup plus loin que cette conférence. Si vous avez préféré rester avec moi jusqu’ici, vous avez bien fait : maintenant, vous savez avec qui ça coince. Mais cette personne, vous allez peut-être la revoir ce soir, ou ce week-end. Et j’aimerais que ce jour-là, vous soyez dans votre rôle, et pas dans votre personnage. Que vous passiez un vrai bon moment ensemble, comme vous n’en avez peut-être pas eu depuis longtemps.\n\nAlors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.\n\nDonc sortez du plein écran, cliquez sur le bouton, moi je termine la conférence.\n\n▬ 2 secondes de silence ▬\n\nVidéo 2 bis.\n\n▬ La même fin, version YouTube ▬\n\n▬ 2 secondes de silence ▬\n\nAlors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, dans la description, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.\n\nDonc sortez du plein écran, cliquez sur le premier lien, moi je termine la conférence.\n\n▬ 2 secondes de silence ▬\n\nVidéo 3.\n\n▬ 2 secondes de silence ▬\n\nVoilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est juste en dessous de cette vidéo.\n\nVous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.\n\nCe qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.\n\nEt comme vous m’avez demandé cette conférence, j’ai mis sur cette page quelque chose d’exceptionnel, rien que pour vous. Vous y aurez accès pendant quelques jours seulement, alors profitez-en dès aujourd’hui. Si vous êtes encore en plein écran, sortez-en, cliquez sur le bouton juste en dessous de la vidéo, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous. Je vous dis salut, et à tout de suite sur cette page.\n\n▬ 2 secondes de silence ▬\n\nVidéo 3 bis.\n\n▬ La même vidéo, version YouTube ▬\n\n▬ 2 secondes de silence ▬\n\nVoilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est dans la description, juste en dessous.\n\nVous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.\n\nCe qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.\n\nSi vous êtes encore en plein écran, sortez-en, cliquez sur le premier lien dans la description, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous.\n\nJe vous dis salut, et à tout de suite sur cette page.\n\n▬ 2 secondes de silence ▬\n\nVidéo 4.\n\n▬ 2 secondes de silence ▬\n\nBravo. Et je tiens vraiment à vous remercier pour votre confiance.\n\nÇa fait peut-être des années que vous gérez tout, pour tout le monde. Et là, vous venez de faire quelque chose pour vous. Ça me fait très plaisir.\n\nAlors bienvenue. Je vous dis salut, et à tout de suite dans la formation."
+    },
+    {
+        "id": "l0",
+        "name": "1 - Première vidéo (conférence)",
+        "text": "Alors là, je fais juste une petite parenthèse. Vous voyez, je ne suis plus sur scène, je suis chez moi. Vous avez déjà compris pas mal de choses. Dès que vous avez peur de ne plus être aimé, reconnu ou en sécurité, l’angoisse monte, et c’est votre personnage qui prend le contrôle. Et tous les jours, il faut recommencer : plaire, assurer, être à la hauteur. Au bout d’un moment, vous n’en pouvez plus. Vous êtes épuisé, anxieux, et vous ne profitez plus de rien. Ce personnage, votre ego, a voulu vous protéger. Aujourd’hui, il vous épuise.\n\nMais alors, la question qui se pose, c’est : comment on s’en sort ? Comment arrêter d’être gouverné par votre personnage, et vivre enfin votre vraie vie ?\n\nÇa, je n’ai pas eu le temps de vous l’expliquer sur scène. Alors je vous ai fait une page qui va beaucoup plus loin que cette conférence. J’y explique pourquoi votre personnage reprend toujours le contrôle, et comment en sortir, pour passer d’une vie où vous faites tout pour plaire aux autres, à une vie où l’angoisse retombe, où c’est vous qui êtes aux commandes, et dont vous profitez enfin.\n\nLa page est juste en dessous de la vidéo. Si vous êtes en plein écran, sortez-en, et cliquez sur le bouton. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.\n\nAllez cliquer sur le bouton, moi je reprends la conférence."
+    },
+    {
+        "id": "l1",
+        "name": "1 bis - Première vidéo, fin YouTube",
+        "text": "La page est dans la description, juste en dessous de la vidéo : c’est le premier lien. Si vous êtes en plein écran, sortez-en, et cliquez dessus. Vous pouvez continuer la conférence, ou y aller dès maintenant. Mais en tout cas, ne partez pas avant d’avoir lu cette page jusqu’au bout. Après l’avoir lue, vous ne verrez peut-être plus jamais votre vie de la même manière.\n\nAllez cliquer sur le lien, moi je reprends la conférence."
+    },
+    {
+        "id": "l2",
+        "name": "2 - Deuxième vidéo (conférence)",
+        "text": "Sur scène, je viens de vous demander de penser au rôle où c’est le plus difficile pour vous. Vous avez peut-être pensé à quelqu’un : votre conjoint, un de vos enfants, votre mère.\n\nCette personne, elle vous attend dans votre rôle, pas dans votre personnage. Mais à chaque fois, c’est votre personnage qui arrive. Et vous le connaissez, maintenant : il veut avoir raison, il veut tout contrôler. Alors vous vous disputez pour un rien, ou vous ne vous parlez plus vraiment. Vous vous aimez, et pourtant, petit à petit, vous vous éloignez l’un de l’autre. Et tant que votre personnage est aux commandes, vous ne pouvez pas entrer dans votre rôle de conjoint, de père, de mère, de fils ou de fille, même si ce rôle vous tient à cœur. Alors comment reprendre les commandes, et entrer enfin dans ce rôle ?\n\nÇa aussi, je vous l’explique sur la page dont je vous ai parlé tout à l’heure, celle qui va beaucoup plus loin que cette conférence. Si vous avez préféré rester avec moi jusqu’ici, vous avez bien fait : maintenant, vous savez avec qui ça coince. Mais cette personne, vous allez peut-être la revoir ce soir, ou ce week-end. Et j’aimerais que ce jour-là, vous soyez dans votre rôle, et pas dans votre personnage. Que vous passiez un vrai bon moment ensemble, comme vous n’en avez peut-être pas eu depuis longtemps.\n\nAlors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.\n\nDonc sortez du plein écran, cliquez sur le bouton, moi je termine la conférence."
+    },
+    {
+        "id": "l3",
+        "name": "2 bis - Deuxième vidéo, fin YouTube",
+        "text": "Alors si vous n’avez pas encore lu cette page, allez-y maintenant. Elle est toujours là, dans la description, juste en dessous de la vidéo. Et lisez-la jusqu’au bout. Parce qu’une fois que vous aurez compris tout ce que j’y explique, il y aura vraiment un avant et un après dans vos relations.\n\nDonc sortez du plein écran, cliquez sur le premier lien, moi je termine la conférence."
+    },
+    {
+        "id": "l4",
+        "name": "3 - Vidéo de fin (conférence)",
+        "text": "Voilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est juste en dessous de cette vidéo.\n\nVous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.\n\nCe qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.\n\nEt comme vous m’avez demandé cette conférence, j’ai mis sur cette page quelque chose d’exceptionnel, rien que pour vous. Vous y aurez accès pendant quelques jours seulement, alors profitez-en dès aujourd’hui. Si vous êtes encore en plein écran, sortez-en, cliquez sur le bouton juste en dessous de la vidéo, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous. Je vous dis salut, et à tout de suite sur cette page."
+    },
+    {
+        "id": "l5",
+        "name": "3 bis - Vidéo de fin YouTube",
+        "text": "Voilà, la conférence est terminée. Mais ne partez pas tout de suite : il vous manque le plus important, et c’est dans la description, juste en dessous.\n\nVous savez maintenant pourquoi vous êtes épuisé, pourquoi l’angoisse revient toujours, et pourquoi ça coince avec vos proches : c’est parce que votre personnage gouverne votre vie. Et si vous en restez là, demain, au premier moment d’angoisse, c’est encore lui qui prendra le contrôle.\n\nCe qui vous manque, c’est de savoir comment sortir de votre personnage, comment être enfin vous-même avec les gens que vous aimez, faire ce dont vous avez envie sans vous demander tout le temps ce qu’on va penser de vous, et profiter vraiment de votre vie. C’est exactement pour vous expliquer tout ça en détail que j’ai écrit la page dont je vous parle depuis tout à l’heure.\n\nSi vous êtes encore en plein écran, sortez-en, cliquez sur le premier lien dans la description, et lisez la page jusqu’au bout. Jusqu’ici, c’est votre personnage qui a gouverné votre vie. À partir d’aujourd’hui, ça peut être vous.\n\nJe vous dis salut, et à tout de suite sur cette page."
+    }
+];
+var $ = function (id) { return document.getElementById(id); };
+var DEF = { speed: 130, size: 56, mirror: false, flipV: false, margin: 8, line: 1.35, count: 3, center: false, guide: true, color: 'Blanc', cur: 'l0' };
+var load = function (k, d) { try {
+    return JSON.parse(localStorage.getItem(k)) || d;
+}
+catch (e) {
+    return d;
+} };
+var save = function () { try {
+    localStorage.setItem('tp-set', JSON.stringify(S));
+    localStorage.setItem('tp-mine', JSON.stringify(mine));
+}
+catch (e) { } };
+var S = Object.assign({}, DEF, load('tp-set', {}));
+var mine = load('tp-mine', {});
+if (S.tout !== 2) {
+    S.tout = 2;
+    S.cur = 'tout';
+}
+S.cur = 'rev5';
+var pos = 0, H = 1, words = 1, running = false, last = 0, timer = null, editing = null, delArmed = false;
+var all = function () { return BASE.map(function (b) { return mine[b.id] ? Object.assign({}, b, mine[b.id]) : b; }).concat(Object.keys(mine).filter(function (k) { return k[0] === 'm'; }).map(function (k) { return Object.assign({ id: k }, mine[k]); })); };
+var cur = function () { return all().find(function (t) { return t.id === S.cur; }) || all()[0]; };
+var count = function (t) { return (t.match(/[^\s]*[A-Za-zÀ-ÿ0-9][^\s]*/g) || []).length; };
+var fmt = function (s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+var HEX = { Blanc: '#fff', Jaune: '#ffe95c', Vert: '#7dff9a' };
+function draw() {
+    pos = Math.max(0, Math.min(H, pos));
+    $('text').style.transform = 'translate3d(0,' + ($('stage').clientHeight * .3 - S.size * S.line / 2 - pos) + 'px,0)';
+    $('fill').style.width = (pos / H * 100) + '%';
+    $('left').textContent = fmt((1 - pos / H) * words / S.speed * 60);
+}
+function style() {
+    var r = pos / H, t = $('text');
+    t.style.fontSize = S.size + 'px';
+    t.style.lineHeight = S.line;
+    t.style.padding = '0 ' + S.margin + '%';
+    t.style.textAlign = S.center ? 'center' : 'left';
+    t.style.color = HEX[S.color];
+    $('flip').style.transform = 'scale(' + (S.mirror ? -1 : 1) + ',' + (S.flipV ? -1 : 1) + ')';
+    $('mark').hidden = !S.guide;
+    H = Math.max(1, t.offsetHeight);
+    pos = r * H;
+    $('vSpeed').textContent = S.speed;
+    $('vSize').textContent = S.size;
+    $('vMargin').textContent = S.margin + ' %';
+    $('vLine').textContent = S.line.toFixed(2).replace('.', ',');
+    $('vCount').textContent = S.count ? S.count + ' s' : 'Aucun';
+    $('mirror').setAttribute('aria-pressed', S.mirror);
+    for (var _i = 0, _a = ['flipV', 'center', 'guide']; _i < _a.length; _i++) {
+        var k = _a[_i];
+        $(k).textContent = S[k] ? 'Oui' : 'Non';
+        $(k).setAttribute('aria-pressed', S[k]);
+    }
+    $('color').textContent = S.color;
+    draw();
+    save();
+}
+function show() {
+    var t = cur(), box = $('text');
+    S.cur = t.id;
+    box.textContent = '';
+    t.text.split(/\n+/).forEach(function (x) { if (x.trim()) {
+        var p = document.createElement('p');
+        p.textContent = x;
+        if (x.charAt(0) === '▬')
+            p.className = 'pause';
+        box.appendChild(p);
+    } });
+    $('name').textContent = t.name;
+    words = Math.max(1, count(t.text));
+    pos = 0;
+    style();
+}
+function stop() { running = false; clearInterval(timer); timer = null; $('count').hidden = true; document.body.classList.remove('run'); $('play').textContent = pos > 0 && pos < H ? 'Reprendre' : 'Démarrer'; }
+function go() { running = true; last = 0; document.body.classList.add('run'); $('play').textContent = 'Pause'; requestAnimationFrame(tick); }
+function tick(n) {
+    if (!running)
+        return;
+    if (last)
+        pos += H / (words / S.speed * 60) * Math.min(.1, (n - last) / 1000);
+    last = n;
+    draw();
+    if (pos >= H) {
+        stop();
+        return;
+    }
+    requestAnimationFrame(tick);
+}
+function toggle() {
+    if (running || timer) {
+        stop();
+        return;
+    }
+    if (pos >= H)
+        pos = 0;
+    draw();
+    if (!S.count || pos > 0) {
+        go();
+        return;
+    }
+    var c = S.count;
+    $('count').textContent = c;
+    $('count').hidden = false;
+    $('play').textContent = 'Pause';
+    timer = setInterval(function () { c--; if (c > 0) {
+        $('count').textContent = c;
+        return;
+    } clearInterval(timer); timer = null; $('count').hidden = true; go(); }, 1000);
+}
+var step = function (k, d, a, b) { S[k] = Math.max(a, Math.min(b, Math.round((S[k] + d) * 100) / 100)); style(); };
+var hold = function (id, f) {
+    var a, b;
+    var e = $(id), end = function () { clearTimeout(a); clearInterval(b); };
+    e.addEventListener('click', f);
+    e.addEventListener('pointerdown', function () { end(); a = setTimeout(function () { b = setInterval(f, 120); }, 450); });
+    for (var _i = 0, _a = ['pointerup', 'pointerleave', 'pointercancel']; _i < _a.length; _i++) {
+        var x = _a[_i];
+        e.addEventListener(x, end);
+    }
+};
+hold('slow', function () { return step('speed', -5, 30, 300); });
+hold('fast', function () { return step('speed', 5, 30, 300); });
+hold('small', function () { return step('size', -4, 24, 160); });
+hold('big', function () { return step('size', 4, 24, 160); });
+hold('mLess', function () { return step('margin', -2, 2, 36); });
+hold('mMore', function () { return step('margin', 2, 2, 36); });
+hold('lLess', function () { return step('line', -.05, 1, 2.2); });
+hold('lMore', function () { return step('line', .05, 1, 2.2); });
+hold('cLess', function () { return step('count', -1, 0, 15); });
+hold('cMore', function () { return step('count', 1, 0, 15); });
+var on = function (id, f) { return $(id).addEventListener('click', f); };
+var _loop_1 = function (k) {
+    on(k, function () { S[k] = !S[k]; style(); });
+};
+for (var _i = 0, _a = ['mirror', 'flipV', 'center', 'guide']; _i < _a.length; _i++) {
+    var k = _a[_i];
+    _loop_1(k);
+}
+on('color', function () { var c = Object.keys(HEX); S.color = c[(c.indexOf(S.color) + 1) % c.length]; style(); });
+on('defaults', function () { Object.assign(S, DEF, { cur: S.cur }); style(); });
+on('play', toggle);
+on('restart', function () { stop(); pos = 0; draw(); $('play').textContent = 'Démarrer'; });
+on('bSet', function () { stop(); $('settings').hidden = false; });
+on('cSet', function () { $('settings').hidden = true; });
+on('bTexts', function () { stop(); list(); $('texts').hidden = false; });
+on('cTexts', function () { $('texts').hidden = true; });
+function list() {
+    var box = $('list');
+    box.textContent = '';
+    all().forEach(function (t) {
+        var d = document.createElement('div'), p = document.createElement('button'), s = document.createElement('small'), e = document.createElement('button');
+        d.className = 'item';
+        p.className = 'pick';
+        p.textContent = t.name;
+        s.textContent = t.text.slice(0, 60) + '… (' + fmt(count(t.text) / S.speed * 60) + ')';
+        p.appendChild(s);
+        p.setAttribute('aria-pressed', t.id === S.cur);
+        p.onclick = function () { S.cur = t.id; show(); stop(); $('texts').hidden = true; };
+        e.textContent = 'Modifier';
+        e.onclick = function () { return openEdit(t); };
+        d.appendChild(p);
+        d.appendChild(e);
+        box.appendChild(d);
+    });
+}
+function openEdit(t) { editing = t.id; delArmed = false; $('eName').value = t.name; $('eText').value = t.text; $('eReset').hidden = !(t.id[0] === 'l' && mine[t.id]); $('eDel').hidden = !(t.id[0] === 'm' && mine[t.id]); $('eDel').textContent = 'Supprimer ce texte'; $('edit').hidden = false; $('edit').scrollTop = 0; }
+function closeEdit() { $('edit').hidden = true; list(); show(); stop(); }
+on('add', function () { return openEdit({ id: 'm' + Date.now(), name: '', text: '' }); });
+on('eNo', function () { $('edit').hidden = true; });
+on('eOk', function () { var x = $('eText').value.trim(); if (!x) {
+    $('eText').focus();
+    return;
+} mine[editing] = { name: $('eName').value.trim() || 'Sans titre', text: x }; S.cur = editing; save(); closeEdit(); });
+on('eReset', function () { delete mine[editing]; save(); closeEdit(); });
+on('eDel', function () { if (!delArmed) {
+    delArmed = true;
+    $('eDel').textContent = 'Toucher encore pour supprimer';
+    return;
+} delete mine[editing]; save(); closeEdit(); });
+var drag = null;
+var st = $('stage');
+var dn = function (y) { drag = { y: y, p: pos, m: false }; };
+var mv = function (y) { if (!drag)
+    return; var d = y - drag.y; if (!drag.m && Math.abs(d) > 8) {
+    drag.m = true;
+    stop();
+} if (drag.m) {
+    pos = drag.p - d * (S.flipV ? -1 : 1);
+    draw();
+} };
+var up = function () { if (drag && !drag.m)
+    toggle();
+else if (drag)
+    stop(); drag = null; };
+if (window.PointerEvent) {
+    st.addEventListener('pointerdown', function (e) { dn(e.clientY); try {
+        st.setPointerCapture(e.pointerId);
+    }
+    catch (x) { } });
+    st.addEventListener('pointermove', function (e) { return mv(e.clientY); });
+    st.addEventListener('pointerup', up);
+    st.addEventListener('pointercancel', function () { drag = null; });
+}
+else {
+    st.addEventListener('touchstart', function (e) { e.preventDefault(); dn(e.touches[0].clientY); });
+    st.addEventListener('touchmove', function (e) { e.preventDefault(); mv(e.touches[0].clientY); });
+    st.addEventListener('touchend', function (e) { e.preventDefault(); up(); });
+}
+addEventListener('keydown', function (e) {
+    if (!$('edit').hidden || !$('texts').hidden || !$('settings').hidden)
+        return;
+    var k = { ' ': toggle, PageDown: toggle, ArrowUp: function () { return step('speed', 5, 30, 300); }, ArrowDown: function () { return step('speed', -5, 30, 300); }, ArrowLeft: function () { pos -= S.size * S.line * 2; draw(); }, ArrowRight: function () { pos += S.size * S.line * 2; draw(); } }[e.key];
+    if (k) {
+        e.preventDefault();
+        k();
+    }
+});
+addEventListener('resize', style);
+show();
+
+
+})();
+</script></body></html>
