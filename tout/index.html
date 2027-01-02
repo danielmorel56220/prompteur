@@ -119,7 +119,7 @@ var BASE = [
     }
 ];
 var $ = function (id) { return document.getElementById(id); };
-var DEF = { speed: 130, size: 56, mirror: false, flipV: false, margin: 8, line: 1.35, count: 10, center: false, guide: true, color: 'Blanc', cur: 'l0' };
+var DEF = { speed: 105, size: 56, mirror: false, flipV: false, margin: 8, line: 1.35, count: 10, center: false, guide: true, color: 'Blanc', cur: 'l0' };
 var load = function (k, d) { try {
     return JSON.parse(localStorage.getItem(k)) || d;
 }
@@ -133,6 +133,7 @@ var save = function () { try {
 catch (e) { } };
 var S = Object.assign({}, DEF, load('tp-set', {}));
 try { if (!localStorage.getItem('tp-c10')) { if (S.count === 3) S.count = 10; localStorage.setItem('tp-c10', '1'); } } catch (e) { if (S.count === 3) S.count = 10; }
+try { if (!localStorage.getItem('tp-v105')) { if (S.speed === 130) S.speed = 105; localStorage.setItem('tp-v105', '1'); localStorage.setItem('tp-set', JSON.stringify(S)); } } catch (e) { if (S.speed === 130) S.speed = 105; }
 var mine = load('tp-mine', {});
 if (S.tout !== 2) {
     S.tout = 2;
